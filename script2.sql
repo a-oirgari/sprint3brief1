@@ -118,5 +118,50 @@ SET department_name = 'Cancer Treatment'
 WHERE department_name = 'Oncology'
 
 --EXO19
+SELECT gender, COUNT(*) AS nombre_patients
+FROM patients
+GROUP BY gender
+HAVING COUNT(*) >= 2;
+
+--EXO20
+CREATE VIEW Admissions_actives AS
+SELECT 
+    a.admission_id,
+    CONCAT(p.first_name, ' ', p.last_name) AS patient_name,
+    r.room_number,
+    a.admission_date,
+    a.discharge_date
+FROM admissions AS a
+JOIN patients AS p ON a.patient_id = p.patient_id
+JOIN rooms AS r ON a.room_id = r.room_id
+WHERE a.discharge_date IS NULL OR a.discharge_date > CURDATE();
 
 
+-- ==========================================BONUS=======================================================
+--bonus1
+SELECT DISTINCT
+    CONCAT(p.first_name, ' ', p.last_name) AS patient_name,
+    CONCAT(d.first_name, ' ', d.last_name) AS doctor_name,
+    dep.department_name
+FROM patients AS p
+JOIN appointments AS app ON p.patient_id = app.patient_id
+JOIN doctors AS d ON app.doctor_id = d.doctor_id
+JOIN departments AS dep ON d.department_id = dep.department_id
+ORDER BY patient_name, doctor_name;
+
+
+--bonus2
+SELECT 
+    app.appointment_id,
+    app.appointment_date,
+    app.appointment_time,
+    CONCAT(p.first_name, ' ', p.last_name) AS patient_name,
+    CONCAT(d.first_name, ' ', d.last_name) AS doctor_name,
+    dep.department_name,
+    dep.location,
+    app.reason
+FROM appointments app
+JOIN patients p ON app.patient_id = p.patient_id
+JOIN doctors d ON app.doctor_id = d.doctor_id
+JOIN departments dep ON d.department_id = dep.department_id
+ORDER BY app.appointment_date DESC, app.appointment_time DESC; 
